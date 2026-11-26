@@ -23,12 +23,16 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
 ## Data: two modes
 - **Default (no setup):** web search + web fetch. YouTube pages and Social Blade do NOT load in web fetch (consent
   redirect / 403), so don't waste calls on them. These do (tested 2026-11-26):
-  - `https://vidiq.com/youtube-stats/channel/@handle/videos/`: full upload list with exact views, length, date.
-    Your top-10 source. Needs the real handle (case doesn't matter); a 404 usually means a wrong handle.
-  - `https://vidiq.com/youtube-stats/channel/@handle/`: subs, join date, total views, top 5 videos.
-  - `https://sponsorradar.com/channels/<handle>`: recent uploads with views (the "still working?" check).
+  - **Always write the handle in lowercase** (`@mrballen`, not `@MrBallen`): mixed case returns a redirect that
+    web fetch doesn't follow, which looks like a broken page. A 404 means a wrong handle.
+  - `https://vidiq.com/youtube-stats/channel/@handle/`: subs, join date, total views, **all-time top 5** videos.
+  - `https://vidiq.com/youtube-stats/channel/@handle/videos/`: the ~48 most recent uploads (long-form and Shorts)
+    with exact views, length, date, newest first. Not sorted by views; for a small channel that's every video.
+  - `https://sponsorradar.com/channels/<handle>`: confirms uploads continue. Its view counts lag; take numbers
+    from vidIQ.
   - `https://noembed.com/embed?url=https://www.youtube.com/watch?v=<id>`: confirms a video's title and channel
-    (use it to find a channel's real handle from one of its videos).
+    (use it to find a channel's real handle from one of its videos). Without a video, web-search
+    `<channel name> vidiq` and take the handle from the vidiq.com result; don't guess handles.
   Cite the page you read each number from.
 - **Exact mode (optional):** if a `YOUTUBE_API_KEY` is set (environment variable, or a `.env` file in the current
   folder) and Python is installed, use the bundled scanner. It reads real view counts:
@@ -48,9 +52,13 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
    How to find outliers: search long-form *video titles* in the user's genres (e.g. `minecraft hardcore survival
    long video`) and look for results that show channel subs next to video views; then open the channel's vidIQ page
    to check join date and views vs subs. Searches like "fastest growing channel" only return big Shorts channels.
+   **Big or famous source given** (1M+ subs or 5+ years old): carry on, but tell the user part of its views come
+   from the creator's name, so the format is proven but the numbers won't transfer. Offer to also find a smaller
+   channel running the same format as a second source.
 
 2. **Study the source.** Get its top 10 long-form videos by views (all of them if it has fewer), plus a few recent
-   uploads to confirm it still works.
+   uploads to confirm it still works. In default mode a channel with ~50+ uploads only shows its all-time top 5
+   (vidIQ channel page) plus recent uploads; use those and mark the rest "not visible".
    Write down:
    - the **title formula**: the skeleton with slots, e.g. `Why [THING] [DOES X] (It's Not [OBVIOUS])`, and how many
      of the 10 fit it; a second formula if there is one;
@@ -60,14 +68,16 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
      one ("Hardcore", "Solo", "No Deaths"): both can be swapped. If the new market has no such mode, use the
      nearest real equivalent and say so; never invent a game mode.
    - the breakout video (biggest by far): its title style is the one to copy most closely. If no video is clearly
-     biggest, copy the top title skeleton and note the runners-up.
+     biggest, copy the top title skeleton and note the runners-up. If today's titles use a different formula
+     from the breakout era, note both and bend the **current** one (it's what works now).
 
 3. **Split format from market.** One line each: what stays (format, hook, style, length) and what swaps (topic,
    maybe authority).
 
 4. **Bend it.** Write 4-6 new markets. Mix close bends (neighbouring market: Elden Ring lore → Path of Exile lore)
    and far bends (different world: Japanese life lessons → computer lessons). Favour markets the user knows or
-   loves; that knowledge is their edge. For each bend:
+   loves; that knowledge is their edge. If one of their interests *is* the source's market, it's not a bend; say
+   so and use their other interests. For each bend:
    - `Niche:` a short label
    - 3 titles in the source's formula, only the topic (and authority) swapped
    - `Why it carries:` one line on why this audience wants the same feeling
@@ -77,6 +87,8 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
    - *Demand:* does the target market already get views? Name 1-2 big channels or videos in that market.
    - *Greenfield:* search the formula in that market (`search` in exact mode, or web search for the bent title).
      If a channel already runs this exact format there, move the bend to **Already taken** with its link.
+     "Same format" means the same title skeleton **or** the same content engine (same kind of story, tone and
+     length under different titles, e.g. another channel already telling dark true stories about cave diving).
      Foreign-language channels doing it count as taken too. A *sibling* formula (e.g. "100 Days in X" when the
      source is "I Built EVERY X") gets a note but doesn't count as taken. 3 clean bends beat 6 me-too ones.
    - *Default mode can't prove a lane is empty* (search engines ignore quotes and YouTube search won't load). Label
@@ -102,7 +114,7 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
 - "bend my channel": treat their own best video as the source and bend outward.
 - No good source found: say so honestly and suggest 2-3 interests to try instead.
 
-A full default-mode run takes about 60 web searches/fetches (step 1 is the slowest). Giving a channel up front
-skips most of that.
+A full default-mode run takes 45-60 web searches/fetches, about 10-15 minutes (step 1 is the slowest). Giving a
+channel up front skips most of step 1.
 
 Improvement history: `improvement-log.md`.

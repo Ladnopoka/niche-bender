@@ -2,7 +2,7 @@
 
 A Claude Code skill that finds you a YouTube niche by **niche bending**: take a format that's already winning in
 one market and move it into a market where nobody runs it yet. You get a list of bends, 3 titles each, with
-links proving the format works and that the new lane is empty.
+links proving the format works and showing who (if anyone) already does it in the new lane.
 
 Built for the [AI Leveling Guild](https://www.skool.com/ai-leveling-guild-8253) (Quest 2), free for anyone.
 
@@ -10,7 +10,9 @@ Built for the [AI Leveling Guild](https://www.skool.com/ai-leveling-guild-8253) 
 
 Open Claude Code (desktop app, Code tab) in your channel folder and say:
 
-> Clone https://github.com/Ladnopoka/niche-bender into my personal Claude skills folder (`~/.claude/skills/niche-bender`), then tell me when it's ready.
+> Clone https://github.com/Ladnopoka/niche-bender into my personal Claude skills folder, then tell me when it's ready.
+
+(That folder is `C:\Users\<you>\.claude\skills\niche-bender` on Windows, `~/.claude/skills/niche-bender` on Mac. Claude knows where it is.)
 
 That makes it work in every folder. Start a new chat afterwards so Claude picks it up.
 
@@ -18,7 +20,8 @@ Update later: *"Pull the latest niche-bender skill."*
 
 ## Use it
 
-- `/niche-bender @SomeChannel`: bend a channel you know is blowing up.
+- `/niche-bender @SomeChannel`: bend a channel you know is blowing up. Small channels with huge views work best;
+  big famous channels work too, but part of their views come from the creator's name.
 - `/niche-bender`: no channel yet? It asks about your interests and finds source channels for you.
 - Or just say *"niche bend this channel: ..."*.
 
