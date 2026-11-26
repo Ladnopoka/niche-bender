@@ -21,8 +21,15 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
 - No income predictions, RPM guesses or "this will get X views". Show what exists; let the user judge.
 
 ## Data: two modes
-- **Default (no setup):** use web search and web fetch. Search `"@handle" site:youtube.com`, the channel's
-  `/videos` page, and third-party stat pages (Social Blade, Playboard) to find top videos and view counts. Cite each.
+- **Default (no setup):** web search + web fetch. YouTube pages and Social Blade do NOT load in web fetch (consent
+  redirect / 403), so don't waste calls on them. These do (tested 2026-11-26):
+  - `https://vidiq.com/youtube-stats/channel/@handle/videos/`: full upload list with exact views, length, date.
+    Your top-10 source. Needs the real handle (case doesn't matter); a 404 usually means a wrong handle.
+  - `https://vidiq.com/youtube-stats/channel/@handle/`: subs, join date, total views, top 5 videos.
+  - `https://sponsorradar.com/channels/<handle>`: recent uploads with views (the "still working?" check).
+  - `https://noembed.com/embed?url=https://www.youtube.com/watch?v=<id>`: confirms a video's title and channel
+    (use it to find a channel's real handle from one of its videos).
+  Cite the page you read each number from.
 - **Exact mode (optional):** if a `YOUTUBE_API_KEY` is set (environment variable, or a `.env` file in the current
   folder) and Python is installed, use the bundled scanner. It reads real view counts:
   ```
@@ -38,15 +45,22 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
    about for years, which channels they binge, long form or Shorts. Then find 3 source candidates: channels with
    videos clearly beating their subscriber count, ideally small or under 2 years old (an outlier means the
    *format* is pulling, not the creator's fame). Show them with links and let the user pick one. **Wait.**
+   How to find outliers: search long-form *video titles* in the user's genres (e.g. `minecraft hardcore survival
+   long video`) and look for results that show channel subs next to video views; then open the channel's vidIQ page
+   to check join date and views vs subs. Searches like "fastest growing channel" only return big Shorts channels.
 
-2. **Study the source.** Get its top 10 videos by views (plus a few recent uploads to confirm it still works).
+2. **Study the source.** Get its top 10 long-form videos by views (all of them if it has fewer), plus a few recent
+   uploads to confirm it still works.
    Write down:
    - the **title formula**: the skeleton with slots, e.g. `Why [THING] [DOES X] (It's Not [OBVIOUS])`, and how many
      of the 10 fit it; a second formula if there is one;
    - typical title length (characters), the hook emotion (curiosity, fear, nostalgia, "I'm smarter now"), the visual
      style (AI images, animation, gameplay, stock), video length;
-   - the **authority slot** if there is one ("Japanese", "Doctors", "Engineers"): it can be swapped too.
-   - the breakout video (biggest by far): its title style is the one to copy most closely.
+   - the **authority slot** if there is one ("Japanese", "Doctors", "Engineers") and the **stakes slot** if there is
+     one ("Hardcore", "Solo", "No Deaths"): both can be swapped. If the new market has no such mode, use the
+     nearest real equivalent and say so; never invent a game mode.
+   - the breakout video (biggest by far): its title style is the one to copy most closely. If no video is clearly
+     biggest, copy the top title skeleton and note the runners-up.
 
 3. **Split format from market.** One line each: what stays (format, hook, style, length) and what swaps (topic,
    maybe authority).
@@ -63,18 +77,32 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
    - *Demand:* does the target market already get views? Name 1-2 big channels or videos in that market.
    - *Greenfield:* search the formula in that market (`search` in exact mode, or web search for the bent title).
      If a channel already runs this exact format there, move the bend to **Already taken** with its link.
-     Foreign-language channels doing it count as taken too. 3 clean bends beat 6 me-too ones.
+     Foreign-language channels doing it count as taken too. A *sibling* formula (e.g. "100 Days in X" when the
+     source is "I Built EVERY X") gets a note but doesn't count as taken. 3 clean bends beat 6 me-too ones.
+   - *Default mode can't prove a lane is empty* (search engines ignore quotes and YouTube search won't load). Label
+     passing bends "no match found (web search)", never "greenfield confirmed", and say so in the list. Taken is
+     only when you can link a real video or channel using the same skeleton. Skip AI summary sites (recapio etc.)
+     as evidence.
+   - If fewer than 3 bends pass, write 2-3 more and check them before showing the list.
+   - Keep at least one bend tied to the user's own interests if any can pass; if they all end up taken, say so and
+     work those interests in as topics inside the passing bends.
 
 6. **Show the list.** Intro (source, its formula, what stays and swaps), then the bends that passed, then
-   "Already taken (skipped)". Save it all to `research/niche-bends-YYYY-MM-DD.md` (create the folder) and, if
-   the folder is a git repo, commit it. Ask which bend pulls them most. **Wait.**
+   "Already taken (skipped)". Save it all to `research/niche-bends-YYYY-MM-DD.md` (create the folder) and commit
+   it if the folder is a git repo (`git rev-parse` fails? skip the commit and say so in one line). Ask which bend
+   pulls them most. **Wait.**
 
-7. **Go deeper on the pick.** 10 more titles, 3 channel-name ideas (check each name isn't taken on YouTube), 5
-   channels worth studying (with links and their best video), and what video #1 should be (the closest clone of
-   the source's breakout title). Add it to the research file and commit.
+7. **Go deeper on the pick.** 10 more titles, 3 channel-name ideas, 5 channels worth studying (with links and their
+   best video), and what video #1 should be (the closest clone of the source's breakout title; it may break the 15%
+   length rule). Name check: in default mode a vidIQ 404 plus an empty web search is weak evidence, so tell the user
+   to search the name on YouTube before they register it. Add it to the research file and commit.
 
 ## When the user says...
 - "more": 3 more bends. "deep": 5 titles per bend. "quick": skip step 7.
 - "bend my channel": treat their own best video as the source and bend outward.
 - No good source found: say so honestly and suggest 2-3 interests to try instead.
+
+A full default-mode run takes about 60 web searches/fetches (step 1 is the slowest). Giving a channel up front
+skips most of that.
+
 Improvement history: `improvement-log.md`.
