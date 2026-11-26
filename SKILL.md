@@ -77,3 +77,4 @@ Method by Jev (AI Leveling Guild), learned from Tim Danilov. Worked examples: `e
 - "more": 3 more bends. "deep": 5 titles per bend. "quick": skip step 7.
 - "bend my channel": treat their own best video as the source and bend outward.
 - No good source found: say so honestly and suggest 2-3 interests to try instead.
+Improvement history: `improvement-log.md`.
